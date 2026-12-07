@@ -1,0 +1,9 @@
+.env
+build/
+cmake-build-*/
+*.o
+*.a
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NoticeWise AI (C++20) converts lengthy college, exam, and scholarship notices into clear English or Hindi summaries, deadlines, checklists, and grounded Q&A.">
+  <title>NoticeWise AI — Student Notice Assistant</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <div>
+        <p class="eyebrow">C++20 High-Speed Engine · Bilingual Student Assistant</p>
+        <h1>NoticeWise AI</h1>
+        <p class="subtitle">
+          Understand lengthy college, examination, scholarship, and fee notices in seconds —
+          with clear deadlines, checklists, and grounded Q&amp;A in English or Hindi.
+        </p>
+      </div>
+      <p class="privacy-note">
+        Do not upload personal IDs. Always verify critical dates and fees against the official notice.
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="card" aria-labelledby="submit-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="submit-heading">Submit a Notice</h2>
+          <p class="hint">Paste circular text or upload a text-based PDF (max 5 MB).</p>
+        </div>
+        <div class="lang-picker">
+          <label for="language-select">Output Language</label>
+          <select id="language-select" name="language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Notice input method">
+        <button id="tab-text" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-text">
+          Paste Text
+        </button>
+        <button id="tab-pdf" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-pdf" tabindex="-1">
+          Upload PDF
+        </button>
+      </div>
+
+      <form id="notice-form" novalidate>
+        <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+          <div class="field-head">
+            <label for="notice-textarea">Notice Content</label>
+            <button id="load-sample-btn" class="link-btn" type="button">Load Fictional Sample Notice</button>
+          </div>
+          <textarea id="notice-textarea" rows="7" placeholder="Paste your university, exam, scholarship, or fee circular here..."></textarea>
+        </div>
+
+        <div id="panel-pdf" role="tabpanel" aria-labelledby="tab-pdf" hidden>
+          <label for="pdf-file-input">Select PDF Notice (.pdf, max 5 MB)</label>
+          <input id="pdf-file-input" type="file" accept=".pdf,application/pdf">
+          <p id="pdf-file-meta" class="hint" hidden></p>
+        </div>
+
+        <p id="input-error" class="error-banner" role="alert" aria-live="assertive" hidden></p>
+
+        <div class="action-row">
+          <button id="analyze-btn" class="btn btn-primary" type="submit">Analyze Notice</button>
+          <button id="retry-btn" class="btn btn-secondary" type="button" hidden>Retry</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="empty-state" class="card empty-card">
+      <h2>Ready to simplify a notice</h2>
+      <p class="hint">
+        Paste text, upload a text-based PDF, or load the fictional sample notice above to view
+        deadlines, actions, and grounded Q&amp;A.
+      </p>
+    </section>
+
+    <div id="results-region" class="results-stack" hidden>
+      <section class="card" aria-labelledby="overview-heading">
+        <div class="meta-bar">
+          <span id="res-category" class="badge"></span>
+          <span id="res-pages" class="hint"></span>
+          <button id="copy-summary-btn" class="btn btn-secondary btn-sm" type="button">Copy Summary &amp; Checklist</button>
+        </div>
+        <h2 id="overview-heading"></h2>
+        <p id="res-summary" class="summary-text"></p>
+        <p id="res-disclaimer" class="disclaimer-box"></p>
+      </section>
+
+      <section class="card" aria-labelledby="deadlines-heading">
+        <h3 id="deadlines-heading">Important Deadlines &amp; Dates</h3>
+        <ul id="res-deadlines" class="deadline-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="checklist-heading">
+        <div class="panel-header">
+          <h3 id="checklist-heading">Required Actions Checklist (<span id="checklist-count">0/0</span>)</h3>
+          <button id="reset-checklist-btn" class="btn btn-secondary btn-sm" type="button">Reset Checklist</button>
+        </div>
+        <ul id="res-actions" class="checklist"></ul>
+      </section>
+
+      <div class="facts-grid">
+        <section class="card"><h3>Required Documents</h3><ul id="res-docs" class="plain-list"></ul></section>
+        <section class="card"><h3>Eligibility</h3><p id="res-eligibility"></p></section>
+        <section class="card"><h3>Fees &amp; Payment</h3><p id="res-fees"></p></section>
+        <section class="card"><h3>Issuing Authority &amp; Contact</h3><p id="res-contact"></p></section>
+      </div>
+
+      <section id="warnings-card" class="card warning-card" hidden>
+        <h3>Important Warnings &amp; Items to Verify</h3>
+        <ul id="res-warnings" class="plain-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="qa-heading">
+        <h3 id="qa-heading">Ask Questions About This Notice</h3>
+        <p class="hint">Answers are strictly grounded in the notice. Missing details are never guessed.</p>
+        <div class="chip-row" aria-label="Suggested questions">
+          <button class="chip-btn" type="button" data-q="What is the last date?">What is the last date?</button>
+          <button class="chip-btn" type="button" data-q="Which documents are required?">Which documents are required?</button>
+          <button class="chip-btn" type="button" data-q="Am I required to pay a fee?">Am I required to pay a fee?</button>
+        </div>
+        <div id="qa-history" class="qa-history" aria-live="polite"></div>
+        <p id="qa-error" class="error-banner" role="alert" hidden></p>
+        <form id="qa-form" class="qa-form" novalidate>
+          <label for="qa-input" class="sr-only">Ask a question about the notice</label>
+          <input id="qa-input" type="text" placeholder="Ask a question about this notice..." maxlength="500">
+          <button id="qa-submit" class="btn btn-primary" type="submit">Ask</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="source-heading">
+        <h3 id="source-heading">Original Notice Text (For Verification)</h3>
+        <pre id="res-source" class="source-pre"></pre>
+      </section>
+    </div>
+
+    <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
